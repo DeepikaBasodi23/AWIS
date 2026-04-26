@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI System Monitor</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  color:white;
+  text-align:center;
+  background:url("background.jpg") no-repeat center/cover;
+}
+
+.overlay{
+  background:rgba(0,0,0,0.7);
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+}
+
+h1{
+  font-size:40px;
+  margin-bottom:20px;
+}
+
+p{
+  font-size:18px;
+  margin:5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+<h1>🤖 AI WEBSITE IMMUNE SYSTEM</h1>
+
+<p><b>Website Health Status:</b> <span id="health"></span></p>
+<p><b>Traffic Load:</b> <span id="traffic"></span></p>
+<p><b>API Status:</b> Working</p>
+<p><b>Database Status:</b> <span id="db"></span></p>
+
+<p><b>Last Detected Issue:</b></p>
+<ul id="issues"></ul>
+
+<p><b>Action Taken:</b> <span id="action"></span></p>
+
+<p style="margin-top:20px;">🔄 Recovering System...</p>
+
+</div>
+
+<script>
+async function loadStatus() {
+
+  const res = await fetch("/system-status");
+  const data = await res.json();
+
+  // Website Health
+  if (data.dbStatus === "OVERLOAD" || data.serverStatus === "OVERLOAD") {
+    document.getElementById("health").innerText = "CRITICAL";
+  } else if (data.dbStatus === "RECOVERING" || data.serverStatus === "RECOVERING") {
+    document.getElementById("health").innerText = "RECOVERING";
+  } else {
+    document.getElementById("health").innerText = "SAFE";
+  }
+
+  // Traffic Load
+  if (data.activeUsers >= 2) {
+    document.getElementById("traffic").innerText = "HIGH";
+  } else {
+    document.getElementById("traffic").innerText = "NORMAL";
+  }
+
+  // Database Status
+  document.getElementById("db").innerText = data.dbStatus;
+
+  // Issues list
+  let list = document.getElementById("issues");
+  list.innerHTML = "";
+
+  if (data.issues.length === 0) {
+    let li = document.createElement("li");
+    li.innerText = "No issues";
+    list.appendChild(li);
+  } else {
+    data.issues.forEach(issue => {
+      let li = document.createElement("li");
+      li.innerText = issue;
+      list.appendChild(li);
+    });
+  }
+
+  // Action taken
+  if (data.dbStatus === "OVERLOAD") {
+    document.getElementById("action").innerText = "Expanding Database Capacity...";
+  }
+  else if (data.serverStatus === "OVERLOAD") {
+    document.getElementById("action").innerText = "Limiting Active Users...";
+  }
+  else {
+    document.getElementById("action").innerText = "System Stable";
+  }
+}
+
+loadStatus();
+
+// refresh data every second (LIVE UPDATE 🔥)
+setInterval(loadStatus, 1000);
+
+// go back after recovery
+setTimeout(()=>{
+  window.location.href = "/";
+},6000);
+</script>
+
+</body>
+</html>

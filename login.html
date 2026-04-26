@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login</title>
+
+<style>
+/* Full background image (VISIBLE) */
+body {
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  font-family: Arial, sans-serif;
+
+  background: url("background.jpg") no-repeat center center/cover;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Login box only (transparent glass style) */
+.container {
+  padding: 30px;
+  border-radius: 12px;
+  text-align: center;
+  width: 300px;
+
+  /* semi-transparent so background is visible */
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: white;
+}
+
+/* Inputs */
+input {
+  width: 90%;
+  padding: 10px;
+  margin: 10px 0;
+  border: none;
+  border-radius: 6px;
+  outline: none;
+}
+
+/* Button */
+button {
+  width: 95%;
+  padding: 10px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 6px;
+  background: #28a745;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #218838;
+}
+
+/* Message */
+#msg {
+  margin-top: 10px;
+  color: yellow;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>Login</h2>
+
+  <input type="text" id="username" placeholder="Username">
+  <input type="password" id="password" placeholder="Password">
+
+  <button onclick="login()">Login</button>
+
+  <p id="msg"></p>
+
+</div>
+
+<script>
+async function login() {
+
+  const username = document.getElementById("username").value;
+  const password = document.getElementById("password").value;
+
+  const res = await fetch("/login", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ username, password })
+  });
+
+  const data = await res.json();
+
+  if (data.status === "success") {
+
+    const joinRes = await fetch("/join");
+    const joinData = await joinRes.json();
+
+    if (joinData.status === "overload") {
+      window.location.href = "overload.html";
+    } else {
+      window.location.href = "game.html";
+    }
+
+  } else {
+    document.getElementById("msg").innerText = "Register first!";
+  }
+}
+</script>
+
+</body>
+</html>

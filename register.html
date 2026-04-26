@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Register</title>
+
+<style>
+/* 🔥 SAME GAME BACKGROUND */
+body {
+  margin: 0;
+  height: 100vh;
+
+  background-image: url("background.jpg"); /* same as game page */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  font-family: Arial, sans-serif;
+}
+
+/* Glass register box */
+.container {
+  padding: 30px;
+  border-radius: 12px;
+  width: 300px;
+  text-align: center;
+
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+
+  color: white;
+}
+
+/* Inputs */
+input {
+  width: 90%;
+  padding: 10px;
+  margin: 10px 0;
+  border: none;
+  border-radius: 6px;
+  outline: none;
+}
+
+/* Button */
+button {
+  width: 95%;
+  padding: 10px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 6px;
+  background: #007bff;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #0056b3;
+}
+
+/* Message */
+#msg {
+  margin-top: 10px;
+  color: yellow;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>Register</h2>
+
+  <input type="text" id="username" placeholder="Username">
+  <input type="password" id="password" placeholder="Password">
+
+  <button onclick="register()">Register</button>
+
+  <p id="msg"></p>
+
+</div>
+
+<script>
+async function register() {
+
+  const username = document.getElementById("username").value;
+  const password = document.getElementById("password").value;
+
+  const res = await fetch("/register", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ username, password })
+  });
+
+  const data = await res.json();
+
+  if (data.status === "registered") {
+    document.getElementById("msg").innerText = "✅ Registered! Redirecting...";
+
+    setTimeout(() => {
+      window.location.href = "login.html";
+    }, 1500);
+  }
+
+  else if (data.status === "db_overload") {
+    window.location.href = "overload.html";
+  }
+
+  else if (data.status === "exists") {
+    document.getElementById("msg").innerText = "User already exists!";
+  }
+}
+</script>
+
+</body>
+</html>
